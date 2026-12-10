@@ -42,7 +42,9 @@
       "nombre_interno": "AIKOXSoporteTecnico",
       "nombre_visible": "AIKOX Soporte Técnico",
       "descripcion": "AIKOX Soporte Técnico - asistencia remota",
-      "ajustes": {},
+      "ajustes": {
+        "hide-help-cards": "Y"
+      },
       "fijos": {}
     }
   }

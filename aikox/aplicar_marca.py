@@ -238,8 +238,12 @@ else:
 HOME = "flutter/lib/desktop/pages/desktop_home_page.dart"
 cambiar(HOME, "import '../widgets/button.dart';\n",
         "import '../widgets/button.dart';\nimport 'package:flutter_hbb/aikox/aikox_cliente.dart';\n")
-cambiar(HOME, "        width: isIncomingOnly ? 280.0 : 200.0,",
-        "        width: isIncomingOnly ? kAikoxClienteAncho : 200.0,")
+cambiar(HOME, """        width: isIncomingOnly ? 280.0 : 200.0,
+        color: Theme.of(context).colorScheme.background,""",
+        """        width: isIncomingOnly ? kAikoxClienteAncho : kAikoxTecnicoAncho,
+        color: isIncomingOnly
+            ? Theme.of(context).colorScheme.background
+            : kAikoxNegro,""")
 cambiar(HOME, """                  child: Column(
                     key: _childKey,
                     children: children,
@@ -258,10 +262,24 @@ cambiar(HOME, """                  child: Column(
                             }
                           },
                         )
-                      : Column(
-                          key: _childKey,
-                          children: children,
-                        ),""")
+                      : isOutgoingOnly
+                          ? Column(
+                              key: _childKey,
+                              children: children,
+                            )
+                          : aikoxTecnicoPane(
+                              key: _childKey,
+                              avisos: [
+                                buildPresetPasswordWarning(),
+                                ...children.whereType<FutureBuilder<Widget>>(),
+                              ],
+                            ),""")
+
+PEER = "flutter/lib/common/widgets/peer_card.dart"
+cambiar(PEER, "color: str2color('${peer.id}${peer.platform}', 0x7f),",
+        "color: const Color(0xFF1F1F1F),", veces=2)
+cambiar(ES, '("Control Remote Desktop", "Controlar escritorio remoto"),',
+        '("Control Remote Desktop", "Conectar con un equipo"),')
 
 CM = "flutter/lib/desktop/pages/server_page.dart"
 cambiar(CM, "import '../../models/server_model.dart';\n",
