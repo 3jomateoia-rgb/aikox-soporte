@@ -10,7 +10,6 @@
   "clave": "t3q60neo32v6juG751nGkiyIsD7QbHE0avO8VvjXJSk=",
   "color_acento": "2563EB",
   "color_principal": "0A0A0A",
-
   "ajustes_comunes": {
     "lang": "es",
     "enable-check-update": "N",
@@ -20,7 +19,6 @@
     "hide-websocket-settings": "Y",
     "hide-powered-by-me": "Y"
   },
-
   "ediciones": {
     "cliente": {
       "nombre_interno": "AIKOXSoporte",
@@ -30,7 +28,8 @@
         "hide-security-settings": "Y",
         "hide-network-settings": "Y",
         "hide-remote-printer-settings": "Y",
-        "hide-stop-service": "Y"
+        "hide-stop-service": "Y",
+        "hide-help-cards": "Y"
       },
       "fijos": {
         "conn-type": "incoming",

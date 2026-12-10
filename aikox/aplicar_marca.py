@@ -207,6 +207,82 @@ copiar("logo_dark.png", "flutter/assets/logo_dark.png")
 copiar("WixUIBannerBmp.bmp", "res/msi/Package/Resources/WixUIBannerBmp.bmp")
 copiar("WixUIDialogBmp.bmp", "res/msi/Package/Resources/WixUIDialogBmp.bmp")
 
+# ---------------------------------------------------------------- 7. Portable: VERSIONINFO del empaquetador
+PORT = "libs/portable/Cargo.toml"
+cambiar(PORT, 'description = "RustDesk Remote Desktop"', f'description = "{ED["descripcion"]}"')
+cambiar(PORT, 'ProductName = "RustDesk"', f'ProductName = "{VISIBLE}"')
+cambiar(PORT, 'OriginalFilename = "rustdesk.exe"', f'OriginalFilename = "{INTERNO}.exe"')
+cambiar(PORT, 'FileDescription = "RustDesk Remote Desktop"', f'FileDescription = "{ED["descripcion"]}"')
+
+# ---------------------------------------------------------------- 8. Textos en espanol
+ES = "src/lang/es.rs"
+cambiar(ES, '("verify_rustdesk_password_tip", "Verificar la contraseña de RustDesk"),',
+        '("verify_rustdesk_password_tip", "Escribe la contraseña de un solo uso que aparece en la pantalla del cliente"),')
+cambiar(ES, '("Request access to your device", "Solicitud de acceso a su dispositivo"),',
+        '("Request access to your device", "Quiere conectarse a tu equipo"),')
+
+# ---------------------------------------------------------------- 9. Ventanas del cliente (fase 2)
+incid = MARCA["incidencias"]
+escribir("flutter/lib/aikox/aikox_marca.dart",
+         "// Generado por aikox/aplicar_marca.py a partir de aikox/marca.json.\n"
+         f"const String kAikoxNombre = '{dart_str(VISIBLE)}';\n"
+         f"const String kAikoxTelefono = '{dart_str(MARCA['telefono'])}';\n"
+         f"const String kAikoxIncidencias = '{dart_str(incid)}';\n"
+         f"const String kAikoxIncidenciasTexto = '{dart_str(incid.split('://', 1)[-1])}';\n")
+origen = RAIZ / "aikox" / "flutter" / "aikox_cliente.dart"
+if origen.is_file():
+    escribir("flutter/lib/aikox/aikox_cliente.dart", origen.read_text(encoding="utf-8"))
+else:
+    errores.append("falta aikox/flutter/aikox_cliente.dart")
+
+HOME = "flutter/lib/desktop/pages/desktop_home_page.dart"
+cambiar(HOME, "import '../widgets/button.dart';\n",
+        "import '../widgets/button.dart';\nimport 'package:flutter_hbb/aikox/aikox_cliente.dart';\n")
+cambiar(HOME, "        width: isIncomingOnly ? 280.0 : 200.0,",
+        "        width: isIncomingOnly ? kAikoxClienteAncho : 200.0,")
+cambiar(HOME, """                  child: Column(
+                    key: _childKey,
+                    children: children,
+                  ),""", """                  child: isIncomingOnly
+                      ? aikoxClientePane(
+                          key: _childKey,
+                          avisos: [
+                            if (!isOutgoingOnly) buildPresetPasswordWarning(),
+                            ...children.whereType<FutureBuilder<Widget>>(),
+                          ],
+                          onEstado: () {
+                            if (isInHomePage()) {
+                              Future.delayed(Duration(milliseconds: 300), () {
+                                _updateWindowSize();
+                              });
+                            }
+                          },
+                        )
+                      : Column(
+                          key: _childKey,
+                          children: children,
+                        ),""")
+
+CM = "flutter/lib/desktop/pages/server_page.dart"
+cambiar(CM, "import '../../models/server_model.dart';\n",
+        "import '../../models/server_model.dart';\nimport 'package:flutter_hbb/aikox/aikox_cliente.dart';\n")
+cambiar(CM, """            Color(0xff00bfe1),
+            Color(0xff0071ff),""", """            Color(0xff2b2b2b),
+            Color(0xff0a0a0a),""")
+cambiar(CM, "        _CmHeader(client: client),\n",
+        "        _CmHeader(client: client),\n"
+        "        if (!client.authorized && !client.disconnected) aikoxAvisoPeticion(),\n")
+cambiar(CM, """                  color: Colors.redAccent,
+                  onClick: handleDisconnect,""", """                  color: Color(0xFFDC2626),
+                  onClick: handleDisconnect,""")
+cambiar(CM, """    final btn = Container(
+      height: 28,""", """    final btn = Container(
+      height: 34,""")
+cambiar("flutter/lib/consts.dart", "const Size kConnectionManagerWindowSizeClosedChat = Size(300, 490);",
+        "const Size kConnectionManagerWindowSizeClosedChat = Size(300, 560);")
+cambiar("flutter/lib/consts.dart", "const Size kConnectionManagerWindowSizeOpenChat = Size(700, 490);",
+        "const Size kConnectionManagerWindowSizeOpenChat = Size(700, 560);")
+
 # ---------------------------------------------------------------- Resultado
 if errores:
     print("ERROR al aplicar la marca AIKOX:")
